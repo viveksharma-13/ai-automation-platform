@@ -1,325 +1,212 @@
 # AI Automation Platform
 
-AI-powered workflow automation platform for building, managing, and executing intelligent workflows through a visual web interface and scalable backend.
+**AI-powered workflow automation platform** with a visual React Flow editor and FastAPI execution engine. Build, manage, and execute intelligent workflows through a modern web interface.
 
-> **Status:** Active development
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Visit%20App-00D4AA?style=for-the-badge&logo=vercel)](https://ai-automation-platform.vercel.app)
+[![API Docs](https://img.shields.io/badge/API%20Docs-OpenAPI-85EA2D?style=for-the-badge&logo=fastapi)](https://ai-automation-platform-api.onrender.com/docs)
+[![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github)](https://github.com/viveksharma-13/ai-automation-platform)
+
+---
 
 ## Overview
 
-The platform provides a visual workflow builder backed by a FastAPI execution engine. Workflows are represented as validated node-and-edge graphs, stored with version history, and executed through a backend worker architecture.
+The platform provides a visual workflow builder backed by a FastAPI execution engine. Workflows are represented as validated node-and-edge graphs, stored with version history, and executed through a backend worker architecture with Celery/Redis.
 
-## Features
+### Key Capabilities
 
-- Visual workflow editor with React Flow
-- Manual and webhook triggers
-- HTTP request nodes
-- LLM nodes using the OpenAI API
-- Conditional true/false branching
-- Delay and logging nodes
-- Workflow save, publish, versioning, and execution
-- Workflow run history
-- Cron-based scheduling
-- Webhook endpoints
-- User registration and login
-- Workspace-based workflows and credentials
-- Credential encryption configuration
-- Graph validation before execution
-- Node retries and timeout handling
-- Execution cancellation support
-- PostgreSQL persistence
-- Redis + Celery asynchronous processing
-- Docker Compose development environment
-- Backend tests
+- **Visual Workflow Editor** — React Flow based drag-and-drop interface
+- **8 Node Types** — Manual/Webhook triggers, HTTP requests, LLM operations, conditions, delays, logging, end nodes
+- **Execution Engine** — Graph validation, branching, retries, timeout handling, cancellation, cycle protection
+- **Persistence** — PostgreSQL for workflow runs, node-level steps, outputs, logs, errors, duration metrics
+- **Async Processing** — Redis + Celery for background workflow execution
+- **Auth & Security** — JWT authentication, workspace-based access control, Fernet credential encryption
+- **Scheduling** — Cron-based workflow scheduling, webhook endpoints
+- **Versioning** — Workflow publish/version history with audit logging
 
-## Architecture
-
-```text
-Next.js + React Flow
-        |
-        | REST API
-        v
-     FastAPI
-     /      \
-PostgreSQL  Redis
-              |
-           Celery Worker
-              |
-       Workflow Engine
-              |
-  Trigger / HTTP / LLM / Condition
-       / Delay / Log / End
-```
-
-## Workflow Nodes
-
-| Node | Purpose |
-|---|---|
-| Manual Trigger | Starts a workflow manually |
-| Webhook Trigger | Starts a workflow through an HTTP webhook |
-| HTTP Request | Calls an external HTTP endpoint |
-| LLM | Executes an LLM-powered step |
-| Condition | Routes execution through true/false branches |
-| Delay | Pauses execution |
-| Log | Records an execution message |
-| End | Terminates the workflow |
-
-## Execution Engine
-
-The workflow engine validates graphs, determines entry nodes, resolves node handlers, executes nodes, applies mappings, handles conditional branches, supports retries and timeout checks, and records node outputs. A maximum step limit helps prevent runaway cyclic execution.
+---
 
 ## Tech Stack
 
-### Frontend
-- Next.js 15
-- React 19
-- TypeScript
-- React Flow
-- Tailwind CSS
-- Lucide React
+| Layer | Technology |
+|-------|------------|
+| **Frontend** | Next.js 15, React 19, TypeScript, React Flow, Tailwind CSS |
+| **Backend** | FastAPI, Python 3.11+, SQLAlchemy, Alembic, Pydantic |
+| **Database** | PostgreSQL 16 |
+| **Message Queue** | Redis 7, Celery |
+| **Auth** | JWT (HS256), Fernet encryption |
+| **AI/ML** | OpenAI API (GPT-4o-mini) |
+| **DevOps** | Docker Compose, GitHub Actions |
 
-### Backend
-- Python 3.11+
-- FastAPI
-- Uvicorn
-- Pydantic
-- SQLAlchemy
-- Alembic
-- PostgreSQL
-- Redis
-- Celery
-- OpenAI API
-- JWT authentication
-- Fernet-based credential encryption
+---
 
-### Development
-- Docker / Docker Compose
-- Pytest
-- Ruff
-- ESLint
-- Prettier
-- TypeScript
+## Architecture
 
-## Project Structure
-
-```text
-ai-automation-platform/
-├── apps/
-│   ├── api/                 # FastAPI backend
-│   │   ├── app/
-│   │   │   ├── api/
-│   │   │   ├── models/
-│   │   │   ├── schemas/
-│   │   │   ├── security/
-│   │   │   ├── services/
-│   │   │   └── workflow/
-│   │   ├── alembic/
-│   │   └── pyproject.toml
-│   └── web/                 # Next.js frontend
-│       ├── src/
-│       └── package.json
-├── infra/docker/            # Dockerfiles
-├── packages/shared/         # Shared definitions
-├── tests/backend/           # Backend tests
-├── workers/worker/          # Celery worker
-├── docker-compose.yml
-├── .env.example
-├── .gitignore
-└── LICENSE
+```
+┌─────────────────┐     REST API      ┌─────────────────┐
+│   Next.js 15    │ ◄─────────────────► │    FastAPI      │
+│   React Flow    │                     │   (Port 8000)   │
+└─────────────────┘                     └────────┬────────┘
+                                                 │
+                    ┌────────────────────────────┼────────────────────────────┐
+                    ▼                            ▼                            ▼
+            ┌───────────────┐            ┌───────────────┐            ┌───────────────┐
+            │  PostgreSQL   │            │     Redis     │            │    Celery     │
+            │  (Workflows,  │            │  (Broker +    │            │   Workers     │
+            │   Runs, Logs) │            │   Results)    │            │  (Execution)  │
+            └───────────────┘            └───────────────┘            └───────────────┘
 ```
 
-## Getting Started
+---
+
+## Workflow Nodes
+
+| Node | Purpose | Configuration |
+|------|---------|---------------|
+| **Manual Trigger** | Start workflow manually | — |
+| **Webhook Trigger** | Start via HTTP webhook | Path, secret |
+| **HTTP Request** | Call external API | Method, URL, headers, body, timeout |
+| **LLM** | Execute LLM-powered step | Prompt, model, temperature, max tokens |
+| **Condition** | Route true/false branches | Expression (Jinja2) |
+| **Delay** | Pause execution | Seconds |
+| **Log** | Record execution message | Message template |
+| **End** | Terminate workflow | — |
+
+---
+
+## Quick Start
 
 ### Prerequisites
 
-- Git
-- Python 3.11+
-- Node.js
 - Docker Desktop with Docker Compose
+- Git
+- OpenAI API key (for LLM nodes — optional for demo)
 
-### Clone
+### 1. Clone & Configure
 
 ```bash
 git clone https://github.com/viveksharma-13/ai-automation-platform.git
 cd ai-automation-platform
-```
 
-### Configure environment
-
-```bash
 cp .env.example .env
+# Edit .env with your values:
+# - Generate JWT_SECRET: python -c "import secrets; print(secrets.token_urlsafe(48))"
+# - Generate CREDENTIALS_ENCRYPTION_KEY: python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+# - Add OPENAI_API_KEY for LLM nodes (optional)
 ```
 
-Set strong values for `JWT_SECRET` and `CREDENTIALS_ENCRYPTION_KEY`.
-
-For LLM nodes, configure:
-
-```env
-OPENAI_API_KEY=your_api_key
-OPENAI_DEFAULT_MODEL=gpt-4o-mini
-```
-
-Never commit `.env` or real credentials.
-
-### Run with Docker
+### 2. Run with Docker
 
 ```bash
 docker compose up --build
 ```
 
-Default endpoints:
-
-| Service | Address |
-|---|---|
-| Web | http://localhost:3000 |
+| Service | URL |
+|---------|-----|
+| Web App | http://localhost:3000 |
 | API | http://localhost:8000 |
 | API Docs | http://localhost:8000/docs |
 | PostgreSQL | localhost:5432 |
 | Redis | localhost:6379 |
 
-Stop:
+### 3. Stop
 
 ```bash
 docker compose down
+# Remove database volume: docker compose down -v
 ```
-
-Remove development database volume:
-
-```bash
-docker compose down -v
-```
-
-## Backend Development
-
-```bash
-cd apps/api
-python -m venv .venv
-```
-
-Linux/macOS:
-
-```bash
-source .venv/bin/activate
-```
-
-Windows PowerShell:
-
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-Install:
-
-```bash
-pip install -e ".[dev]"
-```
-
-Run:
-
-```bash
-uvicorn app.main:app --reload --port 8000
-```
-
-## Frontend Development
-
-```bash
-cd apps/web
-npm install
-npm run dev
-```
-
-Useful commands:
-
-```bash
-npm run build
-npm run lint
-npm run typecheck
-```
-
-## Testing
-
-Backend tests are under `tests/backend/`.
-
-```bash
-cd apps/api
-pytest
-```
-
-The test suite includes workflow execution, template interpolation, and conditional branching tests.
-
-## API Overview
-
-The API is versioned under `/api/v1`.
-
-### Authentication
-
-```text
-POST /api/v1/auth/register
-POST /api/v1/auth/login
-GET  /api/v1/auth/me
-```
-
-### Workflows
-
-```text
-POST   /api/v1/workflows
-GET    /api/v1/workflows
-GET    /api/v1/workflows/{workflow_id}
-PATCH  /api/v1/workflows/{workflow_id}
-DELETE /api/v1/workflows/{workflow_id}
-
-POST /api/v1/workflows/{workflow_id}/publish
-POST /api/v1/workflows/{workflow_id}/versions
-POST /api/v1/workflows/{workflow_id}/run
-```
-
-### Runs
-
-```text
-GET /api/v1/runs
-GET /api/v1/runs/{run_id}
-```
-
-### Credentials
-
-```text
-POST /api/v1/workspaces/{workspace_id}/credentials
-GET  /api/v1/workspaces/{workspace_id}/credentials
-```
-
-Interactive documentation is available at:
-
-```text
-http://localhost:8000/docs
-```
-
-## Security
-
-The workflow DSL prevents secrets such as API keys, passwords, tokens, and authorization values from being embedded directly in node configuration. Credentials are intended to be referenced separately. The execution engine also validates graph structure and enforces a maximum step limit.
-
-For production use, replace all development secrets with securely generated and managed values.
-
-## Roadmap
-
-- More workflow integrations
-- Additional AI/LLM providers
-- Richer execution observability
-- Expanded scheduling controls
-- Broader automated test coverage
-- CI/CD automation
-- Production deployment configurations
-- Advanced workflow validation
-- Human approval/intervention nodes
-
-## License
-
-This project is licensed under the MIT License. See [LICENSE](LICENSE).
-
-## Author
-
-**Vivek Sharma**
-
-GitHub: https://github.com/viveksharma-13
 
 ---
 
-Built as a full-stack AI engineering project combining workflow orchestration, LLM integration, backend APIs, asynchronous processing, databases, and a visual workflow editor.
+## Project Structure
+
+```
+ai-automation-platform/
+├── apps/
+│   ├── api/                 # FastAPI backend
+│   │   ├── app/
+│   │   │   ├── api/v1/      # REST endpoints
+│   │   │   ├── models/      # SQLAlchemy models
+│   │   │   ├── schemas/     # Pydantic schemas
+│   │   │   ├── security/    # JWT, encryption
+│   │   │   ├── services/    # Business logic
+│   │   │   └── workflow/    # Execution engine
+│   │   ├── alembic/         # DB migrations
+│   │   └── pyproject.toml
+│   └── web/                 # Next.js frontend
+│       ├── src/
+│       └── package.json
+├── infra/docker/            # Dockerfiles
+├── packages/shared/         # Shared TypeScript/Python types
+├── tests/backend/           # Pytest tests
+├── workers/worker/          # Celery worker
+├── docker-compose.yml
+├── .env.example
+└── LICENSE
+```
+
+---
+
+## Deployment
+
+### Frontend (Vercel)
+
+1. Import repository in Vercel
+2. Set root directory: `apps/web`
+3. Environment variables:
+   - `NEXT_PUBLIC_API_URL` = `https://your-api.onrender.com`
+4. Deploy
+
+### Backend (Render)
+
+1. Create **Web Service** from repository
+2. Root directory: `apps/api`
+3. Build command: `pip install -r requirements.txt && alembic upgrade head`
+4. Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+5. Add **PostgreSQL** and **Redis** managed services
+6. Environment variables (from `.env.example`):
+   - `DATABASE_URL` → from Render PostgreSQL
+   - `REDIS_URL` / `CELERY_BROKER_URL` / `CELERY_RESULT_BACKEND` → from Render Redis
+   - `JWT_SECRET`, `CREDENTIALS_ENCRYPTION_KEY` → generate strong values
+   - `WEB_ORIGIN` → your Vercel frontend URL
+   - `OPENAI_API_KEY` → your OpenAI key (optional for demo)
+
+### Worker (Render Background Worker)
+
+1. Create **Background Worker** from same repository
+2. Root directory: `apps/api` (or `workers/worker`)
+3. Build/Start commands same as API
+4. Same environment variables
+
+---
+
+## Demo Mode
+
+Without an OpenAI API key, the platform runs in **demo mode**:
+- All workflow nodes work except LLM nodes
+- LLM nodes return a mock response: `[Demo] LLM response for: {prompt}`
+- Perfect for exploring the visual editor and execution engine
+
+---
+
+## Testing
+
+```bash
+cd apps/api
+python -m pytest tests/ -v
+```
+
+---
+
+## License
+
+MIT License — see [LICENSE](LICENSE)
+
+---
+
+## Author
+
+**Vivek Sharma** — Full Stack Engineer · AI Engineer · Generative AI · AI Automation
+
+- GitHub: [@viveksharma-13](https://github.com/viveksharma-13)
+- LinkedIn: [vivek-sharma-ai](https://linkedin.com/in/vivek-sharma-ai)
+- Email: vivek.sharma227777@gmail.com
