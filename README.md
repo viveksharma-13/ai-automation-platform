@@ -2,7 +2,7 @@
 
 **AI-powered workflow automation platform** with a visual React Flow editor and FastAPI execution engine. Build, manage, and execute intelligent workflows through a modern web interface.
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-Visit%20App-00D4AA?style=for-the-badge&logo=vercel)](https://ai-automation-platform.vercel.app)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Visit%20App-00D4AA?style=for-the-badge&logo=vercel)](https://viveksharma.dev)
 [![API Docs](https://img.shields.io/badge/API%20Docs-OpenAPI-85EA2D?style=for-the-badge&logo=fastapi)](https://ai-automation-platform-api.onrender.com/docs)
 [![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github)](https://github.com/viveksharma-13/ai-automation-platform)
 
