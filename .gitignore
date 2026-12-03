@@ -55,3 +55,4 @@ temp/
 .celery/
 data/postgres/
 data/redis/
+.vercel
